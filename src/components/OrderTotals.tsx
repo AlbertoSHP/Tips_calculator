@@ -1,43 +1,42 @@
-import { useMemo } from "react"
-import type { OrderItem } from "../types"
+import { useCallback, type Dispatch } from "react"
 import { formatCurrency } from "../helpers"
+import type { OrderItem } from "../types"
+import type { OrderActions } from "../reducers/orderReducer"
 
-interface OrderTotalsProps {
-  order: OrderItem[]
-  tip: number
-  placeOrder: () => void
+type OrderTotalsProps = {
+    order: OrderItem[],
+    tip: number,
+    dispatch: Dispatch<OrderActions>
 }
 
-const OrderTotals = ({ order, tip, placeOrder }: OrderTotalsProps) => {
-    const subTotalAmount = useMemo(() => order.reduce((acc, item) => acc + item.price * item.quantity, 0), [order])
-    const tipAmount = useMemo(() => subTotalAmount * tip, [subTotalAmount, tip])
-    const totalAmount = useMemo(() => subTotalAmount + tipAmount, [subTotalAmount, tipAmount])
+export default function OrderTotals({order, tip, dispatch} : OrderTotalsProps) {
 
-  return (
-    <>
-        <div className='space-y-3'>
-            <h2 className='font-black text-2xl'>Totals and tips:</h2>
-            <p>Subtotal to pay: {''}
-                <span className='font-bold'>{formatCurrency(subTotalAmount)}</span>
-            </p>
+    const subtotalAmount = useCallback(() => order.reduce( (total, item) => total + (item.quantity * item.price), 0 ) , [order])
+    const tipAmount = useCallback(() => subtotalAmount() * tip, [tip, subtotalAmount])
+    const totalAmount = useCallback(() => subtotalAmount() + tipAmount(), [subtotalAmount, tipAmount])
 
-            <p>Tip: {''}
-                <span className='font-bold'>{formatCurrency(tipAmount)}</span>
-            </p>
+    return (
+        <>
+            <div className="space-y-3">
+                <h2 className="font-black text-2xl">Totals and Tip:</h2>
+                <p>Subtotal: {''}
+                    <span className="font-bold">{ formatCurrency(subtotalAmount()) }</span>
+                </p>
+                <p>Tip: {''}
+                    <span className="font-bold">{ formatCurrency(tipAmount()) }</span>
+                </p>
+                <p>Total to Pay: {''}
+                    <span className="font-bold">{ formatCurrency(totalAmount()) }</span>
+                </p>
+            </div>
 
-            <p>Total to pay: {''}
-                <span className='font-bold'>{formatCurrency(totalAmount)}</span>
-            </p>
-        </div>
-        <button
-            className="w-full bg-black p-3 uppercase text-white font-bold disabled:opacity-10"
-            disabled={order.length === 0}
-            onClick={placeOrder}
-        >
-            Place Order
-        </button>
-    </>
-  )
+            <button
+                className="w-full bg-black p-3 uppercase text-white font-bold mt-10 disabled:opacity-10" 
+                disabled={totalAmount() === 0}
+                onClick={() => dispatch({ type: 'place_order' })}
+            >
+                Save Order
+            </button>
+        </>
+    )
 }
-
-export default OrderTotals

@@ -1,3 +1,6 @@
+import type { Dispatch } from "react"
+import type { OrderActions } from "../reducers/orderReducer"
+
 const tipOptions = [
   {
     id: 'tip-10',
@@ -17,11 +20,11 @@ const tipOptions = [
 ]
 
 interface TipPercentageFormProps {
-    setTip: (tip: number) => void
+    dispatch: Dispatch<OrderActions>
     tip?: number
 }
 
-const TipPercentageForm = ({ setTip, tip }: TipPercentageFormProps) => {
+const TipPercentageForm = ({ dispatch, tip }: TipPercentageFormProps) => {
   return (
     <div>
         <h3 className='font-black text-2xl'>Tip:</h3>
@@ -35,7 +38,7 @@ const TipPercentageForm = ({ setTip, tip }: TipPercentageFormProps) => {
                         type="radio"
                         name="tip-percentage"
                         value={tipOption.value}
-                        onChange={e => setTip(+e.target.value)}
+                        onChange={ e => dispatch({ type: 'add_tip', payload: { value: +e.target.value } })}
                         checked={tip === tipOption.value}
                     />
                 </div>
